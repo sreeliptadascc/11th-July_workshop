@@ -1,0 +1,6 @@
+{
+  "name": "Brand & AI Accelerator",
+  "description": "An exclusive mastermind session for local founders and startup owners by Alekhya Rakhecha and Ravi Kiran at Waltair Club to boost branding and implement AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
