@@ -195,6 +195,85 @@ export default function TicketPass({ ticket, onReset }: TicketPassProps) {
 
         </motion.div>
 
+        {/* AI MASTERMIND WARM-UP ACTION PLAN SECTION */}
+        {ticket.actionPlan && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="w-full mt-6 bg-neutral-900 border border-white/10 rounded-2xl overflow-hidden shadow-[0_20px_40px_rgba(0,0,0,0.3)] p-6 sm:p-8 backdrop-blur-md relative"
+          >
+            {/* Background design elements */}
+            <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/5 rounded-full blur-xl pointer-events-none" />
+
+            <div className="flex items-center gap-2 mb-6">
+              <div className="p-2 bg-emerald-500/10 rounded-lg text-emerald-400">
+                <Sparkles className="w-5 h-5 animate-pulse" />
+              </div>
+              <div className="text-left">
+                <span className="text-[10px] font-mono tracking-widest text-neutral-500 uppercase block font-bold">Mastermind Preparation</span>
+                <h3 className="text-base sm:text-lg font-display font-black uppercase tracking-tight text-neutral-100">
+                  Your Gemini AI Warm-up Briefing
+                </h3>
+              </div>
+            </div>
+
+            {/* Strategic Analysis */}
+            <div className="mb-6 p-4 bg-neutral-950 border border-white/5 rounded-xl text-left">
+              <h4 className="text-xs font-bold text-neutral-400 font-mono uppercase tracking-wider mb-2">
+                Strategic Challenge Analysis
+              </h4>
+              <p className="text-neutral-300 text-xs sm:text-sm leading-relaxed font-sans">
+                {ticket.actionPlan.analysis}
+              </p>
+            </div>
+
+            {/* 3 Preparation Steps */}
+            <div className="mb-6 text-left">
+              <h4 className="text-xs font-bold text-neutral-400 font-mono uppercase tracking-wider mb-3">
+                3 Immediate Action Steps
+              </h4>
+              <div className="space-y-3 font-sans">
+                {ticket.actionPlan.actionSteps.map((step, idx) => (
+                  <div key={idx} className="flex items-start gap-3 p-3 bg-neutral-950/40 border border-white/5 rounded-xl hover:border-emerald-500/20 transition-colors">
+                    <span className="flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-black font-mono mt-0.5 flex-shrink-0">
+                      {idx + 1}
+                    </span>
+                    <p className="text-xs sm:text-sm text-neutral-300 leading-normal">
+                      {step}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Personalized Hotseat Question */}
+            <div className="p-4 bg-gradient-to-br from-emerald-950/20 to-neutral-950 border border-emerald-500/20 rounded-xl relative overflow-hidden group text-left">
+              <div className="absolute top-0 right-0 p-3 text-emerald-500/10 group-hover:scale-110 transition-transform">
+                <Award className="w-12 h-12" />
+              </div>
+              <h4 className="text-xs font-bold text-emerald-400 font-mono uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <Coffee className="w-3.5 h-3.5" /> Recommended Hotseat Question
+              </h4>
+              <p className="text-neutral-200 text-xs sm:text-sm italic leading-relaxed font-sans pr-8">
+                "{ticket.actionPlan.hotseatQuestion}"
+              </p>
+              <div className="mt-3.5 flex justify-end">
+                <button
+                  onClick={() => {
+                    navigator.clipboard.writeText(ticket.actionPlan?.hotseatQuestion || "");
+                    alert("Hotseat question copied! Present this during the Q&A.");
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-400 text-black hover:bg-emerald-350 font-mono text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer"
+                >
+                  Copy Prompt Card
+                </button>
+              </div>
+            </div>
+
+          </motion.div>
+        )}
+
         {/* Action Buttons */}
         <div className="mt-8 grid grid-cols-2 gap-4 w-full">
           <button

@@ -26,6 +26,7 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState('Processing simulated transaction...');
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'upi'>('card');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -72,8 +73,8 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     }
   };
 
-  // Handle Simulated Payment Completion
-  const handleCompletePayment = () => {
+  // Handle Simulated Payment Completion & AI Action Plan Generation
+  const handleCompletePayment = async () => {
     // Validate Card fields if card selected
     if (paymentMethod === 'card') {
       if (cardNumber.length < 16 || cardExpiry.length < 4 || cardCvc.length < 3) {
@@ -83,9 +84,38 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
     }
 
     setIsSubmitting(true);
+    setSubmitStatus("Processing simulated transaction...");
 
-    // Simulate standard payment gateway lag
-    setTimeout(() => {
+    try {
+      // Simulate standard payment gateway lag (1.5s)
+      await new Promise(resolve => setTimeout(resolve, 1500));
+
+      setSubmitStatus("Analyzing bottlenecks & generating warm-up action plan with Gemini...");
+
+      // Map selected problem IDs to their human-readable labels
+      const selectedProblemLabels = formData.selectedProblems.map(id => {
+        const problem = PROBLEMS_LIST.find(p => p.id === id);
+        return problem ? problem.label : id;
+      });
+
+      const response = await fetch('/api/generate-action-plan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          attendeeName: formData.name,
+          companyName: formData.companyName,
+          selectedProblems: selectedProblemLabels
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server returned error: ${response.statusText}`);
+      }
+
+      const actionPlan = await response.json();
+
       setIsSubmitting(false);
       setCheckoutOpen(false);
 
@@ -107,11 +137,16 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
           year: 'numeric',
           hour: '2-digit',
           minute: '2-digit'
-        })
+        }),
+        actionPlan: actionPlan
       };
 
       onRegistrationSuccess(newTicket);
-    }, 2500); // 2.5s payment processor delay
+    } catch (err: any) {
+      console.error('Registration processing error:', err);
+      alert(`Registration failed: ${err.message || 'Server error'}. Please try again.`);
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -485,9 +520,9 @@ export default function RegistrationForm({ onRegistrationSuccess }: Registration
                     /* Loading Processing Animation */
                     <div className="flex flex-col items-center justify-center py-6 text-center">
                       <Loader2 className="w-10 h-10 text-emerald-400 animate-spin mb-4" />
-                      <h4 className="text-sm font-semibold text-neutral-200">Processing Simulated Transaction</h4>
-                      <p className="text-[11px] text-neutral-500 mt-1 max-w-[280px]">
-                        Syncing credentials and generating your secure digital entry ticket with the servers...
+                      <h4 className="text-sm font-semibold text-neutral-200">Processing Mastermind Admission</h4>
+                      <p className="text-xs text-neutral-400 mt-2 max-w-[320px] leading-relaxed font-mono">
+                        {submitStatus}
                       </p>
                     </div>
                   ) : paymentMethod === 'card' ? (

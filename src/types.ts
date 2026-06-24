@@ -21,6 +21,12 @@ export interface RegistrationData {
   passType: 'premium' | 'cofounder';
 }
 
+export interface ActionPlan {
+  analysis: string;
+  actionSteps: string[];
+  hotseatQuestion: string;
+}
+
 export interface Ticket {
   ticketId: string;
   attendeeName: string;
@@ -32,4 +38,5 @@ export interface Ticket {
   pricePaid: number;
   qrCodeUrl: string;
   registeredAt: string;
+  actionPlan?: ActionPlan;
 }
